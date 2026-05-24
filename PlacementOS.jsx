@@ -884,7 +884,7 @@ function RoadmapPage({user,onBack}) {
 // ============================================================
 // AI MENTOR
 // ============================================================
-function AIMentor({user,apiKey,onBack}) {
+function AIMentor({user,apiKey,onBack,streak}) {
   var toast=useToast(),show=toast.show;
   var [msgs,setMsgs]=useState([{role:"ai",content:"Hey "+(user.name&&user.name.split(" ")[0]||"there")+"! 👋 I'm your PlacementOS AI Mentor.\n\nI know you're targeting **"+user.companyName+" → "+user.role+"**. Your weak areas are Dynamic Programming and Graphs — let's crush those.\n\nWhat do you want to work on?\n• Get any concept explained\n• Practice mock questions\n• Plan this week's strategy\n• Mock interview practice"}]);
   var [input,setInput]=useState("");
@@ -892,7 +892,7 @@ function AIMentor({user,apiKey,onBack}) {
   var [mode,setMode]=useState("mentor");
   var endRef=useRef(null);
   var CHIPS=["Explain Dynamic Programming","What should I study this week?","Quiz me on Arrays","How is the interview structured?","I'm overwhelmed — help me focus","Give me a daily study plan"];
-  var SYS="You are PlacementOS AI — a sharp expert placement mentor. Student: Name="+user.name+", Target="+user.companyName+" "+user.role+", Level="+user.skillLevel+", Weak=Dynamic Programming/Graphs, Streak=12 days. You know ALL PlacementOS features: Dashboard(tasks,streak,achievements), Roadmap(5 phases), AI Mentor(tutor/strategist/quiz/interview modes), Resources(filtered by topic/difficulty/company), Mock Tests(Amazon/TCS/Google,timer,score ring,AI feedback,share card), Analytics(90-day heatmap,score trend,topic strengths), Interview Prep(behavioral/technical/HR,STAR method,AI evaluation), Coding Practice(5 problems,IDE,AI hints), Leaderboard(XP,rank,streaks), Resume Checker(AI scores out of 100,ATS keywords,fixes), Settings(API key,notifications). Be direct, specific, actionable. Under 250 words.";
+  var SYS="You are PlacementOS AI — a sharp expert placement mentor. Student: Name="+user.name+", Target="+user.companyName+" "+user.role+", Level="+user.skillLevel+", Weak=Dynamic Programming/Graphs, Streak="+(streak||0)+" days. You know ALL PlacementOS features: Dashboard(tasks,streak,achievements), Roadmap(5 phases), AI Mentor(tutor/strategist/quiz/interview modes), Resources(filtered by topic/difficulty/company), Mock Tests(Amazon/TCS/Google,timer,score ring,AI feedback,share card), Analytics(90-day heatmap,score trend,topic strengths), Interview Prep(behavioral/technical/HR,STAR method,AI evaluation), Coding Practice(5 problems,IDE,AI hints), Leaderboard(XP,rank,streaks), Resume Checker(AI scores out of 100,ATS keywords,fixes), Settings(API key,notifications). Be direct, specific, actionable. Under 250 words.";
   var MODESYS={mentor:SYS+" Mode: tutor. Explain concepts, give study plans.",strategist:SYS+" Mode: strategist. Focus on what to study, what to skip.",quiz:SYS+" Mode: quiz master. Ask ONE DSA question at a time.",interview:SYS+" Mode: "+user.companyName+" interviewer. Ask real interview questions."};
 
   useEffect(function(){if(endRef.current)endRef.current.scrollIntoView({behavior:"smooth"});},[msgs]);
@@ -944,7 +944,7 @@ function AIMentor({user,apiKey,onBack}) {
         <div style={{width:190,display:"flex",flexDirection:"column",gap:10}}>
           <div className="card" style={{padding:14}}>
             <div style={{fontSize:11,fontWeight:700,color:"var(--t2)",textTransform:"uppercase",letterSpacing:".08em",marginBottom:10}}>Your Context</div>
-            {[["Target",user.companyName],["Role",user.role],["Level",user.skillLevel],["Phase","Core DSA"],["Streak","🔥 12 days"]].map(function(item){return <div key={item[0]} style={{fontSize:12,marginBottom:6}}><span style={{color:"var(--t3)"}}>{item[0]}: </span><span style={{fontWeight:600}}>{item[1]}</span></div>;})}
+            {[["Target",user.companyName],["Role",user.role],["Level",user.skillLevel],["Phase","Core DSA"],["Streak","🔥 "+(streak||0)+" days"]].map(function(item){return <div key={item[0]} style={{fontSize:12,marginBottom:6}}><span style={{color:"var(--t3)"}}>{item[0]}: </span><span style={{fontWeight:600}}>{item[1]}</span></div>;})}
           </div>
           <div className="card" style={{padding:14,background:"rgba(255,95,126,.04)",borderColor:"rgba(255,95,126,.12)"}}>
             <div style={{fontSize:11,fontWeight:700,color:"var(--t2)",textTransform:"uppercase",letterSpacing:".08em",marginBottom:10}}>Weak Areas</div>
@@ -1685,7 +1685,7 @@ function App() {
     if (!user) return null;
     if (page === "dashboard")   return <Dashboard   user={user} apiKey={apiKey} setPage={setPage} streak={streak} xp={xp} readiness={readiness} setReadiness={setReadiness}/>;
     if (page === "roadmap")     return <RoadmapPage user={user} apiKey={apiKey} onBack={goBack}/>;
-    if (page === "mentor")      return <AIMentor    user={user} apiKey={apiKey} onBack={goBack}/>;
+    if (page === "mentor")      return <AIMentor    user={user} apiKey={apiKey} onBack={goBack} streak={streak}/>;
     if (page === "resources")   return <ResourcesPage user={user} onBack={goBack}/>;
     if (page === "mocks")       return <MockTests   user={user} apiKey={apiKey} onBack={goBack}/>;
     if (page === "analytics")   return <AnalyticsPage onBack={goBack}/>;
