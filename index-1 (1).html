@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacementOS — AI Placement Co-Pilot</title>
+  <meta name="description" content="AI-powered placement preparation for Amazon, Google, TCS and 200+ companies. Personalised roadmap, AI mentor, mock tests — free." />
+  <meta name="theme-color" content="#070710" />
+  <meta property="og:title" content="PlacementOS — AI Placement Co-Pilot" />
+  <meta property="og:description" content="Your personalised AI placement preparation system. Roadmap, mentor, mocks — all in one." />
+  <meta property="og:type" content="website" />
+
+  <!-- React 18 UMD — must load before Babel compiles the JSX -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Supabase JS — loads before Babel so window.supabase is available in JSX -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <!-- Babel standalone — compiles JSX in browser, no build step needed -->
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.23.2/babel.min.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #070710; color: #f0f0f8; font-family: sans-serif; }
+    #root { min-height: 100vh; }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: #070710;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 99999;
+      transition: opacity 0.4s ease;
+    }
+    #loading .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #7c6fff, #00e5ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      animation: glow 1.5s ease-in-out infinite;
+    }
+    #loading .label {
+      color: #9898b8;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+    #loading .bar-wrap {
+      width: 180px;
+      height: 3px;
+      background: #1a1a28;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    #loading .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, #7c6fff, #00e5ff);
+      animation: load 2s ease forwards;
+    }
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(124,111,255,0.4); }
+      50%       { box-shadow: 0 0 40px rgba(124,111,255,0.8); }
+    }
+    @keyframes load {
+      0%   { width: 0%; }
+      60%  { width: 75%; }
+      100% { width: 95%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading screen — visible while Babel compiles the JSX -->
+  <div id="loading">
+    <div class="logo">🎯</div>
+    <div class="label">Loading PlacementOS...</div>
+    <div class="bar-wrap"><div class="bar-fill"></div></div>
+  </div>
+
+  <!-- React mounts here -->
+  <div id="root"></div>
+
+  <!--
+    IMPORTANT: type="text/babel" tells Babel standalone to compile this file.
+    src="./PlacementOS.jsx" loads the app file.
+    NO data-plugins attribute — it breaks Babel standalone.
+    data-presets="react" is the only attribute needed.
+  -->
+  <script type="text/babel" data-presets="react" src="./PlacementOS.jsx"></script>
+
+  <!--
+    Mount script — also type="text/babel" so it runs AFTER the JSX above is compiled.
+    window.App is set at the bottom of PlacementOS.jsx.
+    We use React.createElement so no JSX is needed here.
+  -->
+  <script type="text/babel" data-presets="react">
+    (function mount() {
+      var root = document.getElementById('root');
+      if (!root) return;
+      var attempts = 0;
+      function tryMount() {
+        attempts++;
+        if (typeof window.App !== 'function') {
+          if (attempts < 150) { setTimeout(tryMount, 100); }
+          else { document.getElementById('loading').innerHTML = '<div style="color:#ff5f7e;font-size:14px;padding:20px;text-align:center">❌ Load failed. Please refresh the page.</div>'; }
+          return;
+        }
+        ReactDOM.createRoot(root).render(React.createElement(window.App));
+        var loading = document.getElementById('loading');
+        if (loading) {
+          loading.style.opacity = '0';
+          loading.style.transition = 'opacity 0.5s ease';
+          setTimeout(function() { if (loading.parentNode) loading.parentNode.removeChild(loading); }, 600);
+        }
+      }
+      tryMount();
+    })();
+  </script>
+
+</body>
+</html>
