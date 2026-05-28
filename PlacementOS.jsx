@@ -1012,6 +1012,7 @@ function ResourcesPage({user,onBack}) {
 
       {activeRes&&(
         <div style={{position:"fixed",inset:0,zIndex:9000,display:"flex",flexDirection:"column",background:"var(--bg)"}}>
+          {/* Header */}
           <div style={{display:"flex",alignItems:"center",gap:12,padding:"14px 20px",background:"var(--surface)",borderBottom:"1px solid var(--border)",flexShrink:0}}>
             <button onClick={function(){setActiveRes(null);}} style={{background:"none",border:"none",color:"var(--t2)",cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontSize:13,fontFamily:"var(--fb)"}}>
               <IC n="back" s={14}/> Back to Resources
@@ -1020,17 +1021,26 @@ function ResourcesPage({user,onBack}) {
               <div style={{fontFamily:"var(--fd)",fontWeight:700,fontSize:14,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{activeRes.title}</div>
               <div style={{fontSize:11,color:"var(--t3)"}}>{activeRes.src} · {activeRes.topic}</div>
             </div>
-            <a href={activeRes.url} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}>
-              <button className="btn btn-ghost btn-sm" style={{fontSize:12}}>Open in browser <IC n="ext" s={10}/></button>
-            </a>
           </div>
-          <div style={{flex:1,position:"relative",overflow:"hidden",width:"100%"}}>
-            <iframe
-              src={activeRes.url}
-              title={activeRes.title}
-              style={{position:"absolute",top:0,left:0,width:"100%",height:"100%",border:"none",background:"var(--bg)"}}
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-            />
+          {/* In-app preview card */}
+          <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",padding:24,overflow:"auto"}}>
+            <div style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:24,padding:40,maxWidth:560,width:"100%",textAlign:"center"}}>
+              <div style={{fontSize:48,marginBottom:16}}>📚</div>
+              <div style={{fontFamily:"var(--fd)",fontSize:22,fontWeight:800,color:"var(--text)",marginBottom:8}}>{activeRes.title}</div>
+              <div style={{display:"flex",justifyContent:"center",gap:8,marginBottom:16,flexWrap:"wrap"}}>
+                <span className="tag" style={{fontSize:12,padding:"4px 12px"}}>{activeRes.topic}</span>
+                <span className={"badge "+(activeRes.diff==="beginner"?"be":activeRes.diff==="advanced"?"br":"ba")} style={{fontSize:12}}>{activeRes.diff}</span>
+                <span style={{fontSize:12,color:"var(--emerald)",fontWeight:700}}>★ {activeRes.score}/10</span>
+              </div>
+              <div style={{fontSize:14,color:"var(--t2)",marginBottom:8,lineHeight:1.6}}>Source: <strong style={{color:"var(--text)"}}>{activeRes.src}</strong></div>
+              <div style={{fontSize:13,color:"var(--t3)",marginBottom:32,wordBreak:"break-all"}}>{activeRes.url}</div>
+              <a href={activeRes.url} target="_blank" rel="noreferrer" style={{textDecoration:"none",display:"block"}}>
+                <button className="btn btn-primary" style={{width:"100%",padding:"14px 24px",fontSize:16,borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center",gap:10}}>
+                  Open Resource <IC n="ext" s={16}/>
+                </button>
+              </a>
+              <div style={{marginTop:12,fontSize:12,color:"var(--t3)"}}>Opens in a new tab</div>
+            </div>
           </div>
         </div>
       )}
